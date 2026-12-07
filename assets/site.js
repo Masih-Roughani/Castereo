@@ -86,7 +86,7 @@ function run(now) {
 
 function load(scene) {
   if (reduced.matches || scene.render || scene.failed) return;
-  opening ??= import('./product-stage.js');
+  opening ??= import('./product-stage.js?v=2');
   opening.then(({createProductStage})=>{
     if(reduced.matches||scene.render||scene.failed)return;
     try {

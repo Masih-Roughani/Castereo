@@ -224,30 +224,57 @@ function laptop(texture) {
   return {device, lid};
 }
 
-function signal() {
-  const segments = 76, sides = 8;
-  const route = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-1.91, 1.71, .98),
-    new THREE.Vector3(-1.43, 2.40, 1.10),
-    new THREE.Vector3(-.60, 2.73, .78),
-    new THREE.Vector3(.26, 2.21, .53),
-    new THREE.Vector3(1.48, 1.55, -.35),
-  ]);
-  const geometry = new THREE.TubeGeometry(route, segments, .021, sides, false);
-  const position = geometry.getAttribute('position'), colors = [];
-  const violet = new THREE.Color('#a36bff'), mint = new THREE.Color('#7dfbe3');
+function signal(phone, lid, camera) {
+  const radius = .011;
+  const geometry = new THREE.CylinderGeometry(radius, radius, 1, 10);
+  const position = geometry.getAttribute('position');
+  const violet = new THREE.Color('#bda2ff'), mint = new THREE.Color('#8deedc');
+  const colors = [];
   for (let i = 0; i < position.count; i++) {
-    const t = Math.floor(i / (sides + 1)) / segments;
-    const c = violet.clone().lerp(mint, t);
-    colors.push(c.r, c.g, c.b);
+    const color = violet.clone().lerp(mint, position.getY(i) + .5);
+    colors.push(color.r, color.g, color.b);
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  const beam = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, opacity: .84}));
-  const tip = new THREE.Mesh(new THREE.SphereGeometry(.043, 16, 10), new THREE.MeshBasicMaterial({color: '#cfb9ff'}));
-  const group = new THREE.Group();
-  group.add(beam, tip);
-  return {group, route, beam, tip, indexCount: segments * sides * 6};
+  const beam = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({vertexColors: true, transparent: true}));
+  const point = color => new THREE.Mesh(new THREE.SphereGeometry(.027, 14, 8), new THREE.MeshBasicMaterial({color}));
+  const first = point(violet), last = point(mint), group = new THREE.Group();
+  group.add(beam, first, last);
+
+  const up = new THREE.Vector3(0, 1, 0), direction = new THREE.Vector3();
+  const start = new THREE.Vector3(), end = new THREE.Vector3(), projected = new THREE.Vector3();
+  function draw(progress, opacity) {
+    group.visible = progress > .01;
+    if (!group.visible) return;
+    camera.updateMatrixWorld();
+    phone.localToWorld(start.set(.455, .21, .132));
+    const row = projected.copy(start).project(camera).y;
+    let low = .60, high = 1.65;
+    // Keep both anchors on their respective screens and the line level in the camera view.
+    for (let i = 0; i < 9; i++) {
+      const height = (low + high) / 2;
+      lid.localToWorld(end.set(-1.49, height, .14));
+      if (projected.copy(end).project(camera).y < row) low = height;
+      else high = height;
+    }
+    direction.subVectors(end, start);
+    const length = direction.length() * progress;
+    beam.position.copy(start).addScaledVector(direction, progress * .5);
+    beam.quaternion.setFromUnitVectors(up, direction.normalize());
+    beam.scale.y = length;
+    beam.material.opacity = opacity;
+    first.position.copy(start);
+    last.position.copy(start).addScaledVector(direction, length);
+  }
+  return {group, draw};
 }
+
+const clipboardFlight = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-1.91, 1.71, .98),
+  new THREE.Vector3(-1.43, 2.40, 1.10),
+  new THREE.Vector3(-.60, 2.73, .78),
+  new THREE.Vector3(.26, 2.21, .53),
+  new THREE.Vector3(1.48, 1.55, -.35),
+]);
 
 function floor(stage) {
   const mat = new THREE.MeshBasicMaterial({color: '#ad96fc', transparent: true, opacity: .15, side: THREE.DoubleSide});
@@ -331,10 +358,11 @@ export function createProductStage(view) {
 
   const phoneBitmap = bitmap(240,520), laptopBitmap = bitmap(525,359);
   const phone = handset(phoneBitmap.texture), computer = laptop(laptopBitmap.texture);
-  const connection = signal(), cards = [0,1,2].map(tile);
-  root.add(phone, computer.device, connection.group, ...cards);
-  floor(root);
   const camera = new THREE.PerspectiveCamera(36,1,.1,65);
+  const connection = signal(phone, computer.lid, camera), cards = [0,1,2].map(tile);
+  root.add(phone, computer.device, ...cards);
+  scene.add(connection.group);
+  floor(root);
   let lastImage=-1, prevChapter=-1, offBefore=false;
   let focus=0, smoothChapter=0, smoothMove=0;
   let w=0,h=0;
@@ -375,11 +403,7 @@ export function createProductStage(view) {
     root.rotation.z=.022*(1-entry);
 
     const trail=hero?ease((time-.62)/1.32):ease(indexProgress*1.48+.18);
-    const visibleTrail=chapter===2?trail*.61:trail;
-    connection.beam.geometry.setDrawRange(0,Math.floor(visibleTrail*connection.indexCount/48)*48);
-    connection.beam.material.opacity=.64-.19*backup;
-    connection.tip.visible=visibleTrail>.02&&visibleTrail<.998;
-    if(connection.tip.visible)connection.tip.position.copy(connection.route.getPoint(visibleTrail));
+    connection.draw(trail,.82-.16*backup);
 
     const lift = ease(indexProgress*1.4);
     cards.forEach((card,i)=>{
@@ -387,7 +411,7 @@ export function createProductStage(view) {
       card.visible=show>.03;
       if (!card.visible) return;
       if (i===1){
-        const carry=connection.route.getPoint(.22+ease(indexProgress)*.66);
+        const carry=clipboardFlight.getPoint(.22+ease(indexProgress)*.66);
         card.position.set(carry.x,carry.y+.26,carry.z+.14);
         card.rotation.set(.03,-.20+.50*lift,-.21+.30*lift);
       }else{
