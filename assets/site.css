@@ -66,8 +66,6 @@ html[lang=fa] .intro { max-width: 29rem; line-height: 1.8 }
 .stage-view canvas { opacity: 0; touch-action: pan-y }
 .stage-view.ready canvas { opacity: 1 }
 .stage-view.ready .stage-fallback { opacity: 0 }
-.hero-art figcaption { display: flex; align-items: center; min-height: 48px; gap: 9px; padding: 8px 17px; color: #d7d2e8; border-block-start: 1px solid #6f588759; font-size: .82rem }
-.hero-art figcaption::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ba9eff }
 .section { padding-block: clamp(52px,8vw,119px); border-block-start: 1px solid var(--line) }
 .section h2 { margin: 0 0 12px; font-size: clamp(2.35rem,4.7vw,5rem); font-weight: 600; line-height: 1.04; letter-spacing: -.063em }
 html[lang=fa] .section h2 { font-weight: 800; line-height: 1.35; letter-spacing: normal; font-size: clamp(2.13rem,4.12vw,4.25rem) }
