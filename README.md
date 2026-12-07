@@ -7,9 +7,9 @@
 <p align="center">Mirror and control your Android phone on Windows.</p>
 
 <p align="center">
-  <a href="https://masih-roughani.github.io/castereo-site/en/">English website</a> ·
-  <a href="https://masih-roughani.github.io/castereo-site/">وب‌سایت فارسی</a> ·
-  <a href="https://masih-roughani.github.io/castereo-site/en/#demo">Product demo</a>
+  <a href="https://masih-roughani.github.io/Castereo/en/">English website</a> ·
+  <a href="https://masih-roughani.github.io/Castereo/">وب‌سایت فارسی</a> ·
+  <a href="https://masih-roughani.github.io/Castereo/en/#demo">Product demo</a>
 </p>
 
 ## What Castereo does
@@ -30,10 +30,10 @@ A USB connection needs USB debugging and authorization on the phone. The backup 
 
 This public repository contains the English and Persian product website and its demo media. The Windows application and Android companion source live in a private repository. GitHub Pages serves the static site directly from the default branch.
 
-The English landing page is in [en/index.html](en/index.html) and the Persian landing page is in [index.html](index.html). Shared styles and media live in [assets](assets). Use a local HTTP server to preview both languages, for example `python -m http.server 8000` from the repository root.
+The English landing page is in [en/index.html](en/index.html) and the Persian landing page is in [index.html](index.html). Shared styles, media, and the WebGL product animation live in [assets](assets). Use a local HTTP server to preview both languages, for example `python -m http.server 8000` from the repository root.
 
 <p align="center">
-  <a href="https://masih-roughani.github.io/castereo-site/en/#demo"><img src="assets/media/poster.webp" width="800" alt="Watch the Castereo product demo"></a>
+  <a href="https://masih-roughani.github.io/Castereo/en/#demo"><img src="assets/media/poster.webp" width="800" alt="Watch the Castereo product demo"></a>
 </p>
 
 ## فارسی
@@ -46,7 +46,7 @@ The English landing page is in [en/index.html](en/index.html) and the Persian la
 
 </div>
 
-[وب‌سایت فارسی](https://masih-roughani.github.io/castereo-site/) · [تماشای ویدیو](https://masih-roughani.github.io/castereo-site/#demo)
+[وب‌سایت فارسی](https://masih-roughani.github.io/Castereo/) · [تماشای ویدیو](https://masih-roughani.github.io/Castereo/#demo)
 
 ## Media and fonts
 
